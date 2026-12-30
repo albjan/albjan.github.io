@@ -40,7 +40,10 @@ footer p{margin:12px 0 0}
 .spotify{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px auto 0}
 .artists{display:flex;gap:5px;margin:0;padding:0;list-style:none}
 .artists img{display:block;width:30px;height:30px;border-radius:50%;object-fit:contain;font-size:10px}
-.artists span{display:none}
+.artists a{position:relative}
+.artists span{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:max-content;max-width:160px;overflow-wrap:anywhere;background:#202936;color:white;padding:4px 8px;border-radius:5px;font:12px/1.4 Arial,sans-serif;pointer-events:none;z-index:2}
+.artists a:is(:hover,:focus-visible) span{display:block}
+@media(max-width:460px){.artists span{left:auto;right:0;transform:none}}
 .artists a{display:block;border-radius:50%}@media(max-width:355px){.spotify{font-size:13px;gap:5px}.artists img{width:26px;height:26px}}
 </style>
 <body>
