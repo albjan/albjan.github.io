@@ -1,0 +1,43 @@
+name: Update Spotify artists
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: spotify-artists
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && github.repository == 'albjan/albjan.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Read Spotify's four-week ranking
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        run: |
+          if [[ -z "$SPOTIFY_CLIENT_ID" || -z "$SPOTIFY_REFRESH_TOKEN" ]]; then
+            echo "::warning::Waiting for Spotify authorization. Existing artists are unchanged."
+            exit 0
+          fi
+          python3 .github/spotify.py
+      - name: Publish updated artists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- index.html; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add index.html
+            git commit -m "Refresh Spotify artists"
+            git push origin HEAD:main
+          fi
+          # An Actions token push alone does not trigger branch-based Pages.
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '.commit')" != "$(git rev-parse HEAD)" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
